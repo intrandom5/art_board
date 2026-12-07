@@ -118,8 +118,9 @@ export default function App() {
         .filter((f): f is File => f !== null);
       if (!files.length) return;
       e.preventDefault();
-      const cx = window.innerWidth / 2;
-      const cy = (window.innerHeight - 52) / 2;
+      const { x: cx, y: cy } = useBoard
+        .getState()
+        .toWorld(window.innerWidth / 2, (window.innerHeight - 52) / 2);
       let offset = 0;
       for (const file of files) {
         addItem(await fileToImageItem(file, cx + offset, cy + offset));

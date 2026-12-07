@@ -14,7 +14,22 @@ export function blankBoard(name = "새 보드"): {
   return { boardId: uid(), name, items: [], background: { ...DEFAULT_BG } };
 }
 
+export interface View {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export const MIN_SCALE = 0.1;
+export const MAX_SCALE = 5;
+const DEFAULT_VIEW: View = { x: 0, y: 0, scale: 1 };
+
 interface BoardState {
+  view: View;
+  setView: (view: View) => void;
+  /** Convert a point in board-area screen pixels to board (world) coordinates. */
+  toWorld: (sx: number, sy: number) => { x: number; y: number };
+
   boardId: string;
   name: string;
   items: BoardItem[];
@@ -35,9 +50,17 @@ interface BoardState {
   newBoard: (name?: string) => void;
 }
 
-export const useBoard = create<BoardState>((set) => ({
+export const useBoard = create<BoardState>((set, get) => ({
   ...blankBoard(),
   selectedId: null,
+  view: DEFAULT_VIEW,
+
+  setView: (view) => set({ view }),
+
+  toWorld: (sx, sy) => {
+    const { view } = get();
+    return { x: (sx - view.x) / view.scale, y: (sy - view.y) / view.scale };
+  },
 
   addItem: (item) =>
     set((s) => ({ items: [...s.items, item], selectedId: item.id })),
@@ -87,8 +110,9 @@ export const useBoard = create<BoardState>((set) => ({
       items: rec.items,
       background: rec.background,
       selectedId: null,
+      view: DEFAULT_VIEW,
     }),
 
   newBoard: (name) =>
-    set({ ...blankBoard(name), selectedId: null }),
+    set({ ...blankBoard(name), selectedId: null, view: DEFAULT_VIEW }),
 }));
