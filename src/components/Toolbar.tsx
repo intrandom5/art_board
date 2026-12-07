@@ -48,13 +48,12 @@ export default function Toolbar({ stageRef, onOpenGallery }: Props) {
   } = useBoard();
 
   const selected = items.find((i) => i.id === selectedId);
-  const center = () => ({ x: window.innerWidth / 2, y: (window.innerHeight - 52) / 2 });
+  const center = () => useBoard.getState().toWorld(window.innerWidth / 2, (window.innerHeight - 52) / 2);
 
   const onPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/"));
     let offset = 0;
-    const cx = window.innerWidth / 2;
-    const cy = (window.innerHeight - 52) / 2;
+    const { x: cx, y: cy } = center();
     for (const file of files) {
       addItem(await fileToImageItem(file, cx + offset, cy + offset));
       offset += 24;
